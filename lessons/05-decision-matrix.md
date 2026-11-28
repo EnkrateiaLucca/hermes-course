@@ -19,7 +19,7 @@ pick a stateless coding agent when each session is disposable.*
 
 Most people in the room want both. Hermes as the standing personal agent that
 knows their life; Claude Code for a hard afternoon in one repo. That is the
-correct answer, not a cop-out — and `hermes mcp serve` means the first can be a
+correct answer, not a cop-out — and `hermes mcp-serve` means the first can be a
 tool inside the second: Claude Code reads and sends your messaging
 conversations through Hermes's messaging bridge.
 

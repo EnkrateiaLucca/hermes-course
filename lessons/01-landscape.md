@@ -55,7 +55,7 @@ Draw this as three layers, because students routinely collapse them:
 ├────────────────────────────────────────────────────────────┤
 │  THE HARNESS  = Hermes / Claude Code / OpenClaw            │  ← loop, tools, safety
 ├────────────────────────────────────────────────────────────┤
-│  THE MODEL    = Qwen3.5-9B / Qwen3.6-35B-A3B / Hermes 4.3  │  ← swappable
+│  THE MODEL    = Qwen3.5-9B / Qwen3.6-35B-A3B / Qwen3.8-27B │  ← swappable
 └────────────────────────────────────────────────────────────┘
 ```
 
@@ -114,9 +114,11 @@ The shortlist:
 
 | Model | RAM | Where it fits |
 |---|---|---|
-| **Qwen3.5-9B** | 8 GB+ at 64K ctx · ~10 GB at 128K | The official Mac starter pick. Quantized, Apple Silicon. |
+| **Qwen3.5-9B** | 16 GB+ (8 GB: use Qwen3.5-4B) | The official Mac starter pick. Quantized, Apple Silicon. |
 | **Qwen3.6-35B-A3B** | 32 GB+ | Daily driver, NVIDIA-endorsed default. |
-| **Hermes 4.3 36B** | 32 GB+ | Nous's own model, tuned for tool calling. |
+| **Qwen3.8-27B** | 24–32 GB | Dense: smarter than the 35B-A3B, slower per token. |
+
+Not Nous's own Hermes 3/4: Hermes Agent warns they're chat models, not agentic.
 
 **Hard requirement regardless of pick: the model must serve ≥64K context.**
 Hermes's system prompt plus context files plus tool definitions plus a real

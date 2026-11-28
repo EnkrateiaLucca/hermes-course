@@ -22,8 +22,9 @@ hermes --version
 Windows has a PowerShell one-liner; there's also a Desktop installer for Mac.
 
 > **`pip install hermes-agent` *is* Nous-published, but it lags the installer**
-> (PyPI 0.19.0 vs v0.21.5) and skips the bundled Node/ripgrep/ffmpeg. Use the
-> installer. Same shape as Claude Code, which installs via the native installer
+> (PyPI has been stuck at 0.19.0 since July 2026; the installer tracks the latest
+> stable release) and skips the bundled Node/ripgrep/ffmpeg. Use the installer.
+> Same shape as Claude Code, which installs via the native installer
 > (recommended) or npm.
 
 ---
@@ -41,9 +42,11 @@ Choose **Custom endpoint** and give it a base URL + API key.
 ```bash
 # llama.cpp — lower latency
 brew install llama.cpp
-# 8 GB Mac: -c 65536
 llama-server -m qwen3.5-9b-q4.gguf \
   -c 131072 --cache-type-k q4_0 --cache-type-v q4_0 --port 8080
+# 8 GB Mac: same flags, smaller model, 64K context
+# llama-server -m qwen3.5-4b-q4.gguf \
+#   -c 65536 --cache-type-k q4_0 --cache-type-v q4_0 --port 8080
 # → endpoint http://localhost:8080/v1
 ```
 
@@ -52,13 +55,17 @@ llama-server -m qwen3.5-9b-q4.gguf \
 # → endpoint http://localhost:8000/v1
 ```
 
-**Ollama works too** (`OLLAMA_API_KEY`), it just isn't the doc's Mac path. Pick
-one for the live demo and tell the room which one you're on — mixing them
+**Ollama works too:** Custom endpoint `http://localhost:11434/v1`, no key, and
+start it with `OLLAMA_CONTEXT_LENGTH=65536 ollama serve` (its default is 4K on
+GPUs under 24 GB). It just isn't the doc's Mac path. Pick one for the live demo
+and tell the room which one you're on — mixing them
 mid-class produces unreproducible failures.
 
-**One-command alternative (v0.21.6+):** `hermes model` → **Local models**
+**One-command alternative:** `hermes model` → **Local models**
 installs a pinned llama.cpp, recommends a model that fits your machine,
-downloads it and makes it the default. No endpoint to type.
+downloads it and makes it the default. No endpoint to type. It recommends only
+a model that runs fully in GPU memory at ≥ 20 tok/s. If none qualifies, you get
+no ★: use the Custom endpoint path with a smaller model.
 
 Re-run `hermes model` to confirm the selection, then launch:
 
@@ -68,7 +75,7 @@ hermes --tui
 
 > **≥64K context or nothing.** That's why the llama.cpp line carries `-c 131072`
 > and the KV-cache quantization flags. `-c 131072` plus q4 KV needs about 10 GB;
-> on an 8 GB Mac, use `-c 65536` (Hermes's 64K floor).
+> on an 8 GB Mac, switch to Qwen3.5-4B and keep ≥64K (Hermes's 64K floor).
 
 **Claude Code contrast:** you never pick a model server, only a model name.
 Here you own the whole inference stack, which is exactly the trade — more
@@ -90,8 +97,9 @@ because they already have the instinct and just need the mapping.
 subdirectory copies are discovered lazily as the agent navigates into them —
 the same behavior as nested `CLAUDE.md` files.
 
-**Bonus for migrating Cursor users:** Hermes auto-reads `.cursorrules` and
-`.cursor/rules/*.mdc`. Don't duplicate them.
+Hermes loads **one** project file per session, first match wins: `.hermes.md` →
+`AGENTS.override.md` → `AGENTS.md` → `CLAUDE.md` → `.cursorrules`. An existing
+`CLAUDE.md` works as is, but once you add `AGENTS.md`, Hermes ignores the others.
 
 Minimal `SOUL.md` to write live (full version in `assets/SOUL.md`):
 
@@ -214,9 +222,6 @@ normalization is why a 9B model can drive a tool loop at all.
 ---
 
 ## 2.6 The 60-second eval habit
-
-**This is the part every other Hermes tutorial skips, and it's the one that
-makes the rest defensible.**
 
 You cannot tell whether a local model is good enough by vibes. "The answer felt
 right" is not a signal. The signal is: **did it call the right tool with the
