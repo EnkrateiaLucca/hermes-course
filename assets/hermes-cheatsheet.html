@@ -35,7 +35,7 @@
 <body>
 <header>
   <h1>Local Agents with Hermes — Cheatsheet</h1>
-  <p>Hermes Agent v0.21 · every concept mapped to its Claude Code equivalent · the model is a component, the context is the asset</p>
+  <p>Hermes Agent v0.23 · every concept mapped to its Claude Code equivalent · the model is a component, the context is the asset</p>
 </header>
 
 <div class="cols">
@@ -46,7 +46,7 @@
     <tr><th>Layer</th><th>Is</th><th>Role</th></tr>
     <tr><td><b>Your agent</b></td><td>instructions + memory + skills + tools</td><td>the durable asset</td></tr>
     <tr><td><b>Harness</b></td><td>Hermes / Claude Code / OpenClaw</td><td>loop, tools, safety</td></tr>
-    <tr><td><b>Model</b></td><td>Qwen3.5-9B / Qwen3.6-35B-A3B / Hermes 4.3</td><td>swappable</td></tr>
+    <tr><td><b>Model</b></td><td>Qwen3.5-9B / Qwen3.6-35B-A3B / Qwen3.8-27B</td><td>swappable</td></tr>
   </table>
   <p><b>No weights change anywhere in this course.</b> "Self-improves through use" is context engineering, not fine-tuning.</p>
 </section>
@@ -57,7 +57,7 @@
 hermes --version
 hermes model      # Custom endpoint: base URL + API key
 hermes --tui</pre>
-  <p><code>pip install hermes-agent</code> lags the installer (PyPI 0.19.0 vs v0.21.x) and skips bundled Node/ripgrep/ffmpeg. Use the installer.</p>
+  <p><code>pip install hermes-agent</code> lags the installer (PyPI has been stuck at 0.19.0 since July 2026; the installer tracks the latest stable release) and skips bundled Node/ripgrep/ffmpeg. Use the installer.</p>
 </section>
 
 <section>
@@ -65,15 +65,15 @@ hermes --tui</pre>
   <p>Ask in order: <b>RAM budget?</b> → <b>task?</b> → <b>is tool-calling reliable?</b></p>
   <table>
     <tr><th>Model</th><th>RAM</th><th>Fit</th></tr>
-    <tr><td>Qwen3.5-9B</td><td>8 GB+ (64K) · ~10 GB (128K)</td><td>Official Mac starter</td></tr>
+    <tr><td>Qwen3.5-9B</td><td>16 GB+ (8 GB: Qwen3.5-4B)</td><td>Official Mac starter</td></tr>
     <tr><td>Qwen3.6-35B-A3B</td><td>32 GB+</td><td>Daily driver</td></tr>
-    <tr><td>Hermes 4.3 36B</td><td>32 GB+</td><td>Nous, tuned for tools</td></tr>
+    <tr><td>Qwen3.8-27B</td><td>24–32 GB</td><td>Smarter, slower (dense)</td></tr>
   </table>
   <p><b>≥64K context or nothing.</b> Mac path: llama.cpp or omlx/MLX behind a Custom endpoint (Ollama also works).</p>
 <pre>llama-server -m qwen3.5-9b-q4.gguf -c 131072 \
   --cache-type-k q4_0 --cache-type-v q4_0 --port 8080
-# 8 GB Mac: -c 65536   → http://localhost:8080/v1</pre>
-  <p>One-command alternative (v0.21.6+): <code>hermes model</code> → <b>Local models</b> installs llama.cpp and picks a model that fits.</p>
+# 8 GB Mac: use Qwen3.5-4B   → http://localhost:8080/v1</pre>
+  <p>One-command alternative: <code>hermes model</code> → <b>Local models</b> installs llama.cpp and picks a model that fits.</p>
   <p>Local model "doesn't work"? Suspect the <b>tool-call parser</b> first.</p>
 </section>
 
@@ -86,8 +86,10 @@ hermes --tui</pre>
     <tr><td>Learned facts</td><td><code>MEMORY.md</code>, <code>USER.md</code></td><td>Auto Memory</td></tr>
     <tr><td>Procedures</td><td><code>~/.hermes/skills/*/SKILL.md</code></td><td><code>~/.claude/skills/</code></td></tr>
     <tr><td>Config</td><td><code>~/.hermes/config.yaml</code>, <code>.env</code></td><td><code>settings.json</code></td></tr>
+    <tr><td>Past sessions</td><td><code>~/.hermes/state.db</code></td><td><code>~/.claude/projects/</code></td></tr>
   </table>
-  <p>Context files sit in the cached system prompt, so editing them mid-session breaks the cache.</p>
+  <p>One project file loads, first match wins: <code>.hermes.md</code> → <code>AGENTS.override.md</code> → <code>AGENTS.md</code> → <code>CLAUDE.md</code> → <code>.cursorrules</code>. Context files sit in the cached system prompt, so editing them mid-session breaks the cache.</p>
+  <p><code>hermes --continue</code> / <code>--resume &lt;id&gt;</code> picks a session back up. <code>@file:path</code> · <code>@folder:path</code> attach context in a message.</p>
 </section>
 
 <section>
@@ -133,7 +135,20 @@ hermes --tui</pre>
   </ol>
 <pre>save what you just did as a skill called deploy-staging
 /skills · /skills browse · hermes skills install official/&lt;name&gt;</pre>
-  <p>Fixed deterministic sequence? Write a script, not a skill.</p>
+  <p>Fixed deterministic sequence? Write a script, not a skill. <code>hermes curator pin &lt;skill&gt;</code> keeps a skill from being archived.</p>
+</section>
+
+<section>
+  <h2>Notes vault (Obsidian)</h2>
+<pre>OBSIDIAN_VAULT_PATH=/Users/you/.hermes/hermes-notes   # in ~/.hermes/.env</pre>
+  <ul>
+    <li>A vault is a folder of markdown. Open the same folder in Obsidian. Unset path → <code>~/Documents/Obsidian Vault</code>.</li>
+    <li>The bundled <code>obsidian</code> skill searches, reads, writes and wikilinks notes.</li>
+    <li>One small skill per note type: "create a skill that saves meeting notes as <code>Meeting - &lt;title&gt; - YYYY-MM-DD.md</code>".</li>
+    <li>Logs that grow (decisions, projects, research) go in the vault, not <code>MEMORY.md</code>: 2,200 chars is too small.</li>
+    <li>Daily note: a cron job with <code>--workdir</code> and a template. Concept pages: the optional <code>llm-wiki</code> skill (<code>WIKI_PATH</code>).</li>
+  </ul>
+  <p>If you'll want it in three months, it goes in the vault.</p>
 </section>
 
 <section>
@@ -160,7 +175,7 @@ hermes --tui</pre>
   fetch:
     command: uvx
     args: ["mcp-server-fetch"]</pre>
-  <p>Tools register as <code>mcp_&lt;server&gt;_&lt;tool&gt;</code>. <code>tools.include</code> is a <b>security control</b>. <code>hermes mcp</code> · <code>/reload-mcp</code> · <code>hermes mcp serve</code> exposes a messaging bridge to Claude Code.</p>
+  <p>Tools register as <code>mcp_&lt;server&gt;_&lt;tool&gt;</code>. <code>tools.include</code> is a <b>security control</b>. <code>hermes mcp</code> · <code>/reload-mcp</code> · <code>hermes mcp-serve</code> (plugin) exposes a messaging bridge to Claude Code.</p>
 </section>
 
 <section>
@@ -172,6 +187,7 @@ hermes --tui</pre>
   <ul>
     <li>Cron runs in <b>fresh sessions</b>, so the prompt must carry all context.</li>
     <li><code>--script</code> preflight · <code>--skill</code> attach · <code>--deliver local</code> first · <code>[SILENT]</code> mutes "all fine".</li>
+    <li><code>--workdir &lt;repo&gt;</code> loads that repo's <code>AGENTS.md</code>; without it, no project file loads.</li>
     <li><code>/cron run &lt;name&gt;</code> once before trusting a schedule.</li>
   </ul>
 </section>
@@ -190,6 +206,7 @@ hermes --tui</pre>
     <li>Secrets in <code>~/.hermes/.env</code>, never <code>config.yaml</code> or <code>AGENTS.md</code>.</li>
     <li><code>chmod 700 ~/.hermes/whatsapp-session</code>: live credentials.</li>
     <li>MCP tool descriptions are a prompt-injection surface. Read what you install.</li>
+    <li>Never run two agents on one Hermes home: <code>hermes profile create &lt;name&gt;</code> for a second one.</li>
   </ul>
 </section>
 
