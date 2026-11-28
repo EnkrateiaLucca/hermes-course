@@ -6,9 +6,10 @@
 
 uv run export_pdf.py [hermes-deck.html] [out.pdf]
 
-Uses the installed Google Chrome. Text stays vector, so the PDF is sharp and searchable.
+Uses Google Chrome, else a system Chromium, else Playwright's bundled one. Text stays vector, so the PDF is sharp and searchable.
 """
 import pathlib
+import shutil
 import sys
 
 from playwright.sync_api import sync_playwright
@@ -47,7 +48,11 @@ def main() -> None:
     deck = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else here / "hermes-deck.html").resolve()
     out = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else deck.with_suffix(".pdf")).resolve()
     with sync_playwright() as p:
-        browser = p.chromium.launch(channel="chrome")
+        try:
+            browser = p.chromium.launch(channel="chrome")
+        except Exception:
+            exe = shutil.which("chromium") or shutil.which("chromium-browser")
+            browser = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
         page = browser.new_page(viewport={"width": 1600, "height": 900})
         page.goto(deck.as_uri())
         page.evaluate("document.fonts.ready")
