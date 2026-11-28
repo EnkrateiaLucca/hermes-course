@@ -19,6 +19,8 @@ the room already knows.
 - [`assets/config.yaml`](assets/config.yaml) — MCP servers block → `~/.hermes/config.yaml`
 - [`assets/eval-template.csv`](assets/eval-template.csv) — the 25-row tool-call eval set
 - [`assets/cron-commands.md`](assets/cron-commands.md) — copy-paste cron jobs
+- [`slides/scene-deck/hermes-deck.pdf`](slides/scene-deck/hermes-deck.pdf) — the presented deck
+- [`assets/hermes-cheatsheet.pdf`](assets/hermes-cheatsheet.pdf) — the course cheatsheet (includes the Obsidian vault setup)
 - Root [`AGENTS.md`](AGENTS.md) / [`SOUL.md`](SOUL.md) — the instructor's own lived-in setup (private paths redacted), next to the `assets/` starters.
 
 ## Through-lines (keep these consistent across all five blocks)
@@ -31,5 +33,5 @@ the room already knows.
 
 ## Two install corrections
 
-1. **`pip install hermes-agent` is Nous-published but lags the installer (0.19.0 vs v0.21.x) and skips bundled deps.** Install with `curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash` or the Desktop app.
-2. **On Mac the official local-LLM path is llama.cpp or omlx/MLX behind a Custom endpoint**, not Ollama. Ollama works (`OLLAMA_API_KEY`), it just isn't the doc's Mac path. Demo one, and say which.
+1. **`pip install hermes-agent` is Nous-published but lags the installer (PyPI has been stuck at 0.19.0 since July 2026; the installer tracks the latest stable release) and skips bundled deps.** Install with `curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash` or the Desktop app.
+2. **On Mac the official local-LLM path is llama.cpp or omlx/MLX behind a Custom endpoint.** Ollama also works as one, at `http://localhost:11434/v1` (set `OLLAMA_CONTEXT_LENGTH=65536`); it just isn't the doc's Mac path. Demo one, and say which.
