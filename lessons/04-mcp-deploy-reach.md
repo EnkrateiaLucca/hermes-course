@@ -52,7 +52,8 @@ supported for remote servers; parallel calls work.
 ### Hermes as an MCP server
 
 ```bash
-hermes mcp serve
+hermes plugins install mcp-serve
+hermes mcp-serve
 ```
 
 This exposes a **messaging bridge** — 10 tools, e.g. `conversations_list`,
@@ -72,8 +73,9 @@ pick the wrong one. Third checkpoint of the through-line.
 
 ## 4.2 Where it runs
 
-Seven execution backends: **local, Docker, SSH, Singularity, Modal, Daytona,
-Vercel Sandbox.** The ones that hibernate idle at roughly $0 — which is what
+Six built-in execution backends — **local, Docker, SSH, Modal, Daytona, Vercel
+Sandbox** — plus plugin backends such as Singularity. The ones that hibernate
+idle at roughly $0 — which is what
 makes a personal agent affordable to leave running.
 
 | Backend | Use it for |
@@ -207,7 +209,7 @@ session on the other model over bouncing back and forth mid-conversation.**
 
 ---
 
-## 4.6 Security — the beat most Hermes tutorials skip
+## 4.6 Security
 
 **Command approval is the safety net — except in containers.**
 
@@ -217,8 +219,8 @@ Under the default `approvals.mode: smart`, only uncertain commands reach the
 prompt: an auxiliary model auto-approves low-risk and auto-denies clearly
 dangerous ones.
 
-> **Container backends (Docker, Singularity, Modal, Daytona, Vercel Sandbox)
-> SKIP the dangerous-command check.** The container *is* the security boundary. This is a
+> **Container backends (Docker, Modal, Daytona, Vercel Sandbox, and plugin
+> backends like Singularity) SKIP the dangerous-command check.** The container *is* the security boundary. This is a
 > deliberate design decision and it means: if you set `TERMINAL_ENV=docker`, the
 > image you choose is your entire defense.
 

@@ -3,7 +3,8 @@
 Cron runs in a **fresh, self-contained session**. No conversation history, no
 implicit CWD context. Every prompt must carry everything it needs.
 
-Set the delivery target first:
+Set the delivery target first, from the messaging chat you want results in
+(Telegram, Slack, …; it's a messaging-only command):
 
 ```
 /sethome
@@ -43,11 +44,12 @@ write things and message you.
 ## Preflight script feeding context in
 
 ```
-/cron add "0 7 * * *" "Using the metrics in your context, flag anything that moved more than 20% versus yesterday. If nothing did, reply [SILENT]." --name metrics-watch --script ~/bin/pull_metrics.py --deliver slack
+/cron add "0 7 * * *" "Using the metrics in your context, flag anything that moved more than 20% versus yesterday. If nothing did, reply [SILENT]." --name metrics-watch --script pull_metrics.py --deliver slack
 ```
 
 `--script` runs the Python file first; its stdout is injected into the agent's
-context before the prompt runs.
+context before the prompt runs. The script must live in `~/.hermes/scripts/`;
+Hermes rejects paths outside it.
 
 ---
 
